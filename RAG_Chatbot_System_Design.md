@@ -41,11 +41,10 @@ User Query\
 
 ## Backend
 
--   Option A: Spring Boot (Enterprise-grade)
--   Option B: Node.js (Express/NestJS)
--   Option C: FastAPI (Python)
+-   FastAPI (Python) -- Project-standard backend framework
+-   Single-stack policy: no mixed backend stacks (no Spring Boot / Node.js for core backend)
 
-## Ingestion & Embeddings (Recommended: Python)
+## Ingestion & Embeddings (Python)
 
 -   PDF Parsing: pdfplumber / PyMuPDF
 -   OCR (if required): Tesseract
@@ -54,7 +53,7 @@ User Query\
 -   Database: PostgreSQL + pgvector
 -   DB Driver: psycopg2
 
-## LLM Options
+## LLM Provider Options
 
 -   GPT-4 / GPT-4o
 -   Gemini
@@ -66,6 +65,18 @@ User Query\
 -   Docker + Docker Compose
 -   Nginx as reverse proxy
 -   Linux VPS / On-premise VM
+
+------------------------------------------------------------------------
+
+# 3.1 Backend Standardization Decision
+
+This project will use **FastAPI only** for backend development.
+
+Implementation rule:
+
+-   Do not mix backend stacks across services for core API logic.
+-   Spring Boot and Node.js are out of scope for this project.
+-   API endpoints, retrieval orchestration, and response generation flow remain in FastAPI.
 
 ------------------------------------------------------------------------
 
@@ -153,7 +164,7 @@ Do NOT call LLM.
 
 ------------------------------------------------------------------------
 
-## 5.4 Optional Re-ranking
+## 5.4 Re-ranking (Optional Module)
 
 Use cross-encoder model to re-rank top results before sending to LLM.
 
@@ -185,7 +196,7 @@ Question: \[User query\]
 
 # 7. Scalability & Deployment
 
-Docker Compose Setup: - Backend Service - Python Ingestion Service -
+Docker Compose Setup: - FastAPI Backend Service - Python Ingestion Service -
 PostgreSQL + pgvector - Nginx Reverse Proxy
 
 Deployment Options: - VPS - On-premise VM - Internal secure network

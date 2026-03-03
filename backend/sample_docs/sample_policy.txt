@@ -1,0 +1,8 @@
+Section 1 Purpose
+This policy describes how official information should be retrieved.
+
+Section 2 Citation Requirement
+All responses must include document and section references.
+
+Article 5 No Retrieval No Answer
+If no relevant context is retrieved, return No official reference found.

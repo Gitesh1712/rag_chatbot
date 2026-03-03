@@ -1,0 +1,8 @@
+Section 3 Service Availability
+Operational services should target 99.9 percent uptime.
+
+Section 4 Incident Response
+Incident triage should begin within 15 minutes of alert creation.
+
+Article 9 Reporting
+Weekly operational reports must include outage summary and root cause notes.

@@ -1,0 +1,8 @@
+Section 1 Scope
+This manual applies to all compliance officers and reviewers.
+
+Section 2 Escalation Window
+Critical compliance incidents must be escalated within 24 hours.
+
+Article 7 Evidence Handling
+All evidence records must be retained for audit review.

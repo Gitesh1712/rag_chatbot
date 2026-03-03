@@ -1,0 +1,10 @@
+# Local environment secrets
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Editor/runtime artifacts
+.vscode/
+*.log
