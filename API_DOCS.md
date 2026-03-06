@@ -91,7 +91,48 @@ Supported file types for ingestion currently:
 
 ---
 
-## 5) GET `/ingest/{job_id}`
+## 5) POST `/ingest-direct`
+
+Purpose:
+- Uploads a file directly (multipart/form-data), saves it under project path, and queues ingestion.
+
+Content-Type:
+- `multipart/form-data`
+
+Form fields:
+- `file` (required): supported file (`.pdf`, `.docx`, `.txt`, `.md`)
+- `document_name` (optional): custom document name; defaults to uploaded filename stem
+- `force_reingest` (optional): `true` or `false` (default `false`)
+
+### Postman Setup
+- Method: `POST`
+- URL: `{{baseUrl}}/ingest-direct`
+- Body: `form-data`
+  - key `file` type `File` (select `.pdf`, `.docx`, `.txt`, or `.md`)
+  - key `document_name` type `Text` (optional)
+  - key `force_reingest` type `Text` (`true`/`false`)
+
+### Response (200)
+```json
+{
+  "status": "accepted",
+  "message": "Ingestion job queued.",
+  "document_name": "Delhi Police Act 1978",
+  "job_id": 31,
+  "job_status": "queued"
+}
+```
+
+### Validation Error (400)
+```json
+{
+  "detail": "Supported file types for ingest-direct: .pdf, .docx, .txt, .md"
+}
+```
+
+---
+
+## 6) GET `/ingest/{job_id}`
 
 Purpose:
 - Checks ingestion job status/progress.
@@ -165,7 +206,7 @@ Fields:
     {
       "document": "Sample Policy",
       "section": "Article 5 No Retrieval No Answer",
-      "page": 1,
+    3. `POST {{baseUrl}}/ingest` or `POST {{baseUrl}}/ingest-direct`
       "confidence": 0.3119
     }
   ]

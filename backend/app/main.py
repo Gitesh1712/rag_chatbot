@@ -1,9 +1,12 @@
 import os
 import logging
+import shutil
+import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 
 from app.config import get_database_url
 from app.ingestion import enqueue_ingestion_job, get_ingestion_job, ingestion_worker_loop
@@ -139,6 +142,90 @@ def ingest(payload: IngestRequest) -> IngestResponse:
         job_id=job_id,
         job_status="queued",
     )
+
+
+@app.post("/ingest-direct", response_model=IngestResponse)
+async def ingest_direct(
+    file: UploadFile = File(...),
+    document_name: str | None = Form(default=None),
+    force_reingest: bool = Form(default=False),
+) -> IngestResponse:
+    original_filename = Path(file.filename or "").name
+    if not original_filename:
+        raise HTTPException(status_code=400, detail="File name is required")
+
+    allowed_extensions = {".pdf", ".docx", ".txt", ".md"}
+    file_extension = Path(original_filename).suffix.lower()
+    if file_extension not in allowed_extensions:
+        raise HTTPException(
+            status_code=400,
+            detail="Supported file types for ingest-direct: .pdf, .docx, .txt, .md",
+        )
+
+    uploads_dir = Path("/app/uploads")
+    uploads_dir.mkdir(parents=True, exist_ok=True)
+
+    unique_filename = f"{int(time.time())}_{original_filename}"
+    destination = uploads_dir / unique_filename
+
+    try:
+        with destination.open("wb") as out_file:
+            shutil.copyfileobj(file.file, out_file)
+    finally:
+        await file.close()
+
+    resolved_document_name = document_name.strip() if document_name and document_name.strip() else Path(original_filename).stem
+    payload = IngestRequest(
+        document_name=resolved_document_name,
+        source_path=str(destination),
+        force_reingest=force_reingest,
+    )
+
+    job_id = enqueue_ingestion_job(payload)
+    logger.info("ingest_direct_queued job_id=%s document=%s path=%s", job_id, resolved_document_name, destination)
+    return IngestResponse(
+        status="accepted",
+        message="Ingestion job queued.",
+        document_name=resolved_document_name,
+        job_id=job_id,
+        job_status="queued",
+    )
+
+
+@app.get("/ingest", response_model=list[IngestStatusResponse])
+def ingest_ongoing(limit: int = Query(default=50, ge=1, le=500)) -> list[IngestStatusResponse]:
+    database_url = get_database_url()
+
+    with psycopg.connect(database_url) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, document, source_path, status, total_chunks, processed_chunks, error,
+                       created_at, started_at, finished_at
+                FROM ingest_jobs
+                WHERE status IN ('queued', 'running')
+                ORDER BY created_at DESC
+                LIMIT %s;
+                """,
+                (limit,),
+            )
+            rows = cur.fetchall()
+
+    return [
+        IngestStatusResponse(
+            job_id=row[0],
+            document_name=row[1],
+            source_path=row[2],
+            status=row[3],
+            total_chunks=row[4],
+            processed_chunks=row[5],
+            error=row[6],
+            created_at=row[7].isoformat() if row[7] else None,
+            started_at=row[8].isoformat() if row[8] else None,
+            finished_at=row[9].isoformat() if row[9] else None,
+        )
+        for row in rows
+    ]
 
 
 @app.get("/ingest/{job_id}", response_model=IngestStatusResponse)
