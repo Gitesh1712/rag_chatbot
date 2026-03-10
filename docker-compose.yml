@@ -27,8 +27,8 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      API_HOST: 0.0.0.0
-      API_PORT: 8000
+#      API_HOST: 0.0.0.0
+#      API_PORT: 8000
     depends_on:
       postgres:
         condition: service_healthy
